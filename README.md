@@ -1,122 +1,56 @@
 # Analisi dei permessi delle applicazioni Android per il rilevamento di malware
 
-## 1. Introduzione
+Il progetto analizza un dataset di applicazioni Android con l'obiettivo di studiare le differenze tra applicazioni legittime (benign) e malevole (malware).
 
-Il presente progetto analizza un dataset relativo alle applicazioni Android, con l'obiettivo di studiare le differenze e le somiglianze tra applicazioni legittime (benign) e malevole (malware).
+L'analisi utilizza gli 86 permessi richiesti dalle applicazioni come caratteristiche (features) per individuare gruppi di applicazioni con configurazioni simili attraverso algoritmi di clustering. I gruppi ottenuti verranno successivamente confrontati con le categorie originali del dataset.
 
-L'analisi si concentra sugli 86 permessi richiesti dalle applicazioni, utilizzati come caratteristiche per individuare configurazioni simili attraverso tecniche di clustering. I gruppi ottenuti verranno successivamente confrontati con le categorie originali del dataset.
+I risultati saranno inoltre rappresentati visivamente, facendo riferimento ad alcuni principi della Gestalt, in particolare quelli di prossimità e somiglianza.
 
-Il progetto approfondisce inoltre la rappresentazione visiva dei risultati, applicando alcuni principi della Gestalt, come prossimità e somiglianza, per comprendere come la percezione visiva possa facilitare l'individuazione di raggruppamenti e relazioni tra i dati.
+## 1. Descrizione del dataset
 
-## 2. Descrizione del dataset
+Per il progetto è stato selezionato il dataset **NATICUSdroid (Android Permissions)**, disponibile presso l'**UCI Machine Learning Repository**. Il dataset riguarda applicazioni Android rilasciate tra il 2010 e il 2019.
 
-Per lo svolgimento del progetto è stato selezionato il dataset **NATICUSdroid (Android Permissions)**, disponibile presso l'**UCI Machine Learning Repository**.
+Secondo i metadati del repository, il dataset contiene 29.333 osservazioni, mentre la versione utilizzata nell'analisi comprende 29.332 applicazioni.
 
-Il dataset riguarda applicazioni Android rilasciate tra il 2010 e il 2019. Secondo i metadati del repository contiene 29.333 osservazioni, mentre la versione utilizzata nell'analisi comprende 29.332 applicazioni.
+Ogni riga del dataset rappresenta una singola applicazione Android ed è definita come **record** (osservazione). Ogni applicazione è descritta attraverso 86 caratteristiche (*features*), corrispondenti ai permessi Android richiesti. Ciascuna caratteristica assume un valore binario:
 
-Ogni osservazione rappresenta un'applicazione ed è descritta da 86 caratteristiche (features), corrispondenti ai permessi Android richiesti. Ogni caratteristica assume un valore binario:
+- **1**: il permesso è presente tra quelli richiesti dall'applicazione;
+- **0**: il permesso non è presente.
 
-- **1** -> il permesso è presente tra quelli richiesti dall'applicazione;
-- **0** -> il permesso non è presente tra quelli richiesti dall'applicazione.
+La combinazione degli 86 valori costituisce il **profilo di permessi** dell'applicazione. Applicazioni diverse possono quindi avere lo stesso profilo, se presentano esattamente la stessa configurazione di autorizzazioni.
 
-È inoltre presente la variabile Result, che identifica la categoria dell'applicazione: legittima (benign, valore 0) o malevola (malware, valore 1).
+Il dataset comprende inoltre una variabile denominata `Result`, che rappresenta la **variabile target** e identifica la categoria dell'applicazione:
 
-Le 86 caratteristiche permettono di rappresentare ogni applicazione attraverso un profilo di permessi, rendendo possibile il confronto tra configurazioni diverse e l'individuazione di gruppi di applicazioni simili.
+- **0**: applicazione legittima (*benign*);
+- **1**: applicazione malevola (*malware*).
 
-Nelle successive analisi di clustering verranno utilizzate esclusivamente le caratteristiche relative ai permessi. La variabile Result sarà mantenuta separata e utilizzata per confrontare i gruppi individuati con le categorie originali.
+Nel progetto, le 86 caratteristiche saranno utilizzate come dati di ingresso per gli algoritmi di clustering, mentre `Result` verrà mantenuta separata e utilizzata successivamente per confrontare i gruppi individuati con le categorie originali.
 
-## 3. Analisi esplorativa dei dati (EDA)
+## 2. Explorative Data Analysis (EDA)
 
-L'analisi esplorativa dei dati (*Exploratory Data Analysis – EDA*) costituisce una fase preliminare fondamentale per comprendere la struttura del dataset e individuare eventuali caratteristiche che potrebbero influenzare le successive elaborazioni.
+L'analisi esplorativa è stata utilizzata per esaminare la distribuzione dei dati, le caratteristiche dei permessi e la presenza di configurazioni ripetute.
 
-### 3.1 Distribuzione del numero di permessi per applicazione
+Inizialmente, è stato calcolato il numero totale di permessi richiesti da ciascuna applicazione, sommando i valori delle 86 caratteristiche binarie. Il confronto tra le applicazioni benigne e i malware è rappresentato attraverso un grafico della distribuzione cumulativa empirica (ECDF), che permette di osservare la percentuale di applicazioni che richiede un determinato numero di permessi o un numero inferiore.
 
-La prima analisi riguarda il numero totale di permessi richiesti da ciascuna applicazione. Poiché le 86 caratteristiche sono codificate con valori binari (0 e 1), è sufficiente sommarle per ottenere il numero di permessi presenti in ogni applicazione.
+<img width="1784" height="665" alt="image" src="https://github.com/user-attachments/assets/e64d13c0-7ade-4696-9064-98e54bd201a6" />
 
-Attraverso un istogramma sono state confrontate le distribuzioni delle applicazioni benigne e dei malware, per verificare eventuali differenze nel numero di autorizzazioni richieste.
+Il dataset comprende 14.632 applicazioni benigne (49,88%) e 14.700 malware (50,12%). Le due categorie risultano quindi pressoché bilanciate, senza una prevalenza significativa di una classe rispetto all'altra.
 
-Questa analisi permette di valutare se il numero complessivo di permessi possa contribuire a distinguere le due categorie o se sia necessario considerare anche la tipologia dei singoli permessi.
-<img width="948" height="571" alt="image" src="https://github.com/user-attachments/assets/b696c476-4e1a-4217-8dec-0482e81aee50" />
+<img width="724" height="493" alt="image" src="https://github.com/user-attachments/assets/567bdfa3-a6a9-4292-aa2b-d9196128878a" />
 
-### 3.2 Distribuzione delle classi
+Successivamente, sono state calcolate le frequenze dei singoli permessi nelle due categorie. Sono stati selezionati i dieci permessi con la maggiore differenza assoluta tra le rispettive frequenze, rappresentandoli attraverso un grafico a barre orizzontali. Tra le differenze più evidenti emerge il permesso READ_PHONE_STATE, presente in circa il 94% dei malware e nel 23% delle applicazioni benigne. Si osservano differenze rilevanti anche per RECEIVE_BOOT_COMPLETED e per i permessi relativi alla localizzazione.
 
-Per interpretare correttamente il confronto precedente, è stata analizzata la distribuzione della variabile target `Result`, con l'obiettivo di verificare la proporzione tra applicazioni benigne e applicazioni malevole.
+<img width="1397" height="572" alt="image" src="https://github.com/user-attachments/assets/c3f43e76-6f55-4c0c-ad69-8018a5bdd614" />
 
-Il controllo del bilanciamento delle classi è importante perché una distribuzione fortemente sbilanciata potrebbe influenzare l'interpretazione dei risultati e la valutazione delle successive elaborazioni.
+La verifica della qualità dei dati non ha rilevato valori mancanti e ha confermato che le 86 caratteristiche rispettano la codifica binaria prevista (0 e 1). Sono stati individuati 21.841 record completamente duplicati e 21.937 applicazioni oltre la prima che condividono un profilo di permessi già presente nel dataset. In particolare, su 29.332 applicazioni sono stati individuati 7.395 profili di permessi distinti.
 
-L'analisi ha evidenziato una distribuzione pressoché equilibrata:
+Un'ulteriore analisi ha individuato 96 profili di permessi associati a entrambe le categorie, per un totale di 5.624 applicazioni: 4.387 benigne e 1.237 malevole.
 
-- Applicazioni benigne (0): 14.632, pari al 49,88%.
-- Applicazioni malevole (1): 14.700, pari al 50,12%.
+Questo risultato evidenzia un limite delle caratteristiche disponibili: applicazioni appartenenti a categorie differenti possono presentare la stessa configurazione di permessi. Di conseguenza, i soli permessi richiesti non sono sempre sufficienti per distinguere un'applicazione malevola da una legittima.
 
-La differenza tra le due categorie risulta quindi contenuta. Entrambe sono rappresentate da un numero molto simile di osservazioni, condizione favorevole per effettuare confronti tra i rispettivi comportamenti.
+Questa osservazione è rilevante per le successive analisi di clustering, poiché applicazioni con lo stesso profilo occupano la stessa posizione nello spazio delle caratteristiche, pur appartenendo a classi differenti.
 
-La distribuzione è stata rappresentata attraverso un grafico a barre, che permette di confrontare visivamente il numero di applicazioni appartenenti alle due categorie.
-<img width="724" height="493" alt="image" src="https://github.com/user-attachments/assets/8f73f5e4-edba-4f6d-96e3-88d5e43ded49" />
+## Bibliografia
+Mathur, A., Podila, L. M., Kulkarni, K., Niyaz, Q., & Javaid, A. Y. (2021). NATICUSdroid: A malware detection framework for Android using native and custom permissions. Journal of Information Security and Applications, 58, 102696.
 
-### 3.3 Confronto delle frequenze dei permessi tra le due categorie
-
-Dopo l'analisi si è concentrata sulle frequenze dei singoli permessi nelle due categorie di applicazioni. Per ogni caratteristica è stata calcolata la proporzione di applicazioni benigne e malware che richiedono il relativo permesso.
-
-Successivamente, è stata calcolata la differenza assoluta tra le due frequenze, selezionando i dieci permessi con le differenze maggiori. I risultati sono stati rappresentati attraverso un grafico a barre orizzontali, che permette di confrontare le due categorie.
-
-Questa analisi consente di individuare i permessi maggiormente associati a una delle due categorie, senza tuttavia implicare un rapporto causale tra la loro presenza e la natura dell'applicazione.
-<img width="1397" height="572" alt="image" src="https://github.com/user-attachments/assets/08b82038-855f-4708-8603-5d5faa568d17" />
-
-### 3.4 Qualità e valori duplicati
-
-È stata effettuata una verifica della qualità del dataset, controllando la presenza di valori mancanti, record duplicati e la codifica delle caratteristiche.
-
-Non sono stati rilevati valori mancanti. Sono stati invece individuati:
-
-- **21.841 record completamente duplicati**, identici sia nelle caratteristiche sia nella variabile `Result`.
-- **21.937 profili di permessi ripetuti**, con la stessa configurazione delle 86 caratteristiche, indipendentemente dalla categoria.
-
-Questa distinzione è importante perché applicazioni con identici profili di permessi possono appartenere a categorie diverse. La ripetizione di un profilo, quindi, non rappresenta necessariamente un'anomalia del dataset.
-
-### 3.5 Profili di permessi associati a entrambe le categorie
-
-Sono state individuate **96 configurazioni di permessi** condivise da applicazioni benigne e malware, per un totale di 5.624 applicazioni:
-
-- 4.387 benigne;
-- 1.237 malware.
-
-Il risultato dimostra che applicazioni appartenenti a categorie diverse possono avere profili di permessi identici. Di conseguenza, i soli permessi non sono sempre sufficienti a distinguere le due categorie.
-
-### 3.6 Analisi dei profili di permessi distinti
-
-Dalle 29.332 applicazioni sono stati individuati **7.395 profili di permessi distinti**. Di questi, 5.347 compaiono una sola volta, mentre il più frequente è condiviso da 2.009 applicazioni.
-
-Questi risultati evidenziano la presenza di numerose configurazioni ripetute, che potranno essere considerate nella preparazione dei dati per il clustering.
-
-### 3.7 Analisi del numero di permessi per profilo
-
-Per approfondire la struttura delle configurazioni presenti nel dataset, è stato analizzato il numero di permessi contenuti in ciascun profilo distinto. Poiché le 86 caratteristiche sono rappresentate da valori binari, la somma dei valori di ogni profilo consente di determinare quanti permessi sono attivi in quella specifica configurazione.
-
-Dall'analisi emerge che il numero medio di permessi per profilo è pari a **12,24**, mentre la mediana è di **11 permessi**. Il valore minimo rilevato è 0, mentre quello massimo raggiunge 65 permessi.
-
-La differenza tra il valore minimo e quello massimo evidenzia una notevole variabilità nella composizione dei profili. Alcune configurazioni non presentano alcun permesso attivo, mentre altre ne includono un numero considerevolmente elevato.
-
-L'istogramma permette di osservare la distribuzione dei profili in base al numero di permessi richiesti, evidenziando le configurazioni più frequenti e quelle meno comuni.
-
-Questa analisi è utile per comprendere la distribuzione delle caratteristiche nello spazio dei dati e costituisce un punto di partenza per le successive operazioni di clustering, nelle quali verranno confrontate le applicazioni in base alla somiglianza delle rispettive configurazioni di permessi.
-
-## 4. Preparazione dei dati
-<img width="1084" height="334" alt="image" src="https://github.com/user-attachments/assets/89423fd5-bf1c-49a7-aacb-d2162645f422" />
-
-
-## 5. Scelta delle misure di distanza e degli algoritmi di clustering
-
-## 6. Applicazione degli algoritmi di clustering
-
-## 7. Analisi e interpretazione dei risultati
-
-## 8. Visualizzazione dei risultati e principi della Gestalt
-
-## 9. Conclusioni
-
-## 10. Bibliografia e sitografia
-
-Mathur, A., Podila, L. M., Kulkarni, K., Niyaz, Q., & Javaid, A. Y. (2021). *NATICUSdroid: A malware detection framework for Android using native and custom permissions*. Journal of Information Security and Applications, 58, 102696.
-
-UCI Machine Learning Repository. *NATICUSdroid (Android Permissions)*. https://doi.org/10.24432/C5FS64
+UCI Machine Learning Repository. NATICUSdroid (Android Permissions). https://doi.org/10.24432/C5FS64
