@@ -54,3 +54,5 @@ Questa osservazione √® rilevante per le successive analisi di clustering, poich√
 Mathur, A., Podila, L. M., Kulkarni, K., Niyaz, Q., & Javaid, A. Y. (2021). NATICUSdroid: A malware detection framework for Android using native and custom permissions. Journal of Information Security and Applications, 58, 102696.
 
 UCI Machine Learning Repository. NATICUSdroid (Android Permissions). https://doi.org/10.24432/C5FS64
+
+* Per ANN: https://www.datacamp.com/it/tutorial/multilayer-perceptrons-in-machine-learning
