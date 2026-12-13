@@ -2,6 +2,9 @@
 
 Relazione del progetto d'esame del corso *Principi e Modelli della Percezione*. Il codice completo è nel notebook [`Analisi_Dataset.ipynb`](Analisi_Dataset.ipynb); in questa relazione sono descritti i metodi, riportati i dati e discussi i risultati.
 
+La presentazione del progetto è disponibile al seguente link: [Analisi dataset NATICUSdroid](https://canva.link/9wu7nbqn8svtk33)
+
+
 ## Indice
 1. [Introduzione e obiettivo](#1-introduzione-e-obiettivo)
 2. [Dataset](#2-dataset)
@@ -226,7 +229,7 @@ Come ultimo esperimento una rete più piccola (livelli da 16 e 8 neuroni) riceve
 
 ## 11. Uso dell'intelligenza artificiale generativa
 
-Sono stati utilizzati assistenti di intelligenza artificiale generativa (Claude e Gemini) per spiegare concetti, proporre il codice di alcune celle e rivedere i testi. L'output è stato trattato come una proposta da verificare: ogni numero e ogni affermazione sono stati controllati rieseguendo il notebook.
+Sono stati utilizzati assistenti di intelligenza artificiale generativa (Claude, Gemini e ChatGPT) per spiegare concetti, proporre il codice di alcune celle e rivedere i testi. L'output è stato trattato come una proposta da verificare: ogni numero e ogni affermazione sono stati controllati rieseguendo il notebook.
 
 **Contributi utili**
 - Spiegazione di metriche (ARI, NMI, silhouette) e di formule, come il conteggio dei parametri della rete.
