@@ -90,7 +90,7 @@ Le 29.332 applicazioni corrispondono a soli 7.395 profili distinti, con circa 4 
 
 L'elevata presenza di profili identici provocherebbe **data leakage** (fuga di informazioni dal test al training): la stessa configurazione comparirebbe in entrambi gli insiemi e l'accuratezza risulterebbe sovrastimata. Per evitarlo sono stati eliminati i record duplicati esatti (mantenendo la prima occorrenza) ed esclusi i 96 profili discordanti, perché le etichette contraddittorie introducono rumore.
 
-Il dataset pulito contiene **7.299 applicazioni con profilo unico**: 4.771 benigne (circa 65%) e 2.528 malware (circa 35%). Ne derivano due conseguenze:
+Il dataset pulito contiene 7.299 applicazioni con profili di permessi non duplicati e non discordanti: 4.771 benigne (circa 65%) e 2.528 malware (circa 35%). Ne derivano due conseguenze:
 
 - le classi non sono più bilanciate: un modello che rispondesse sempre "benigna" otterrebbe già circa il 65% di accuratezza, che costituisce il riferimento da superare;
 - sono stati rimossi i casi più ambigui, per cui le accuratezze non sono direttamente confrontabili con quelle ottenibili sul dataset originale.
