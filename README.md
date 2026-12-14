@@ -130,12 +130,12 @@ Con K = 2 il cluster 0 contiene 5.406 applicazioni (3.385 benigne e 2.021 malwar
 ## 7. Classificazione con rete neurale artificiale
 
 ### 7.1 Architettura
-La rete ha 86 ingressi, due livelli nascosti da 32 e 16 neuroni con attivazione ReLU (*Rectified Linear Unit*, che azzera i valori negativi) e un neurone di uscita con attivazione sigmoide, che restituisce la probabilità che l'applicazione sia un malware. I parametri di un livello sono (ingressi × neuroni) + neuroni, perché ogni neurone ha un peso per ciascun ingresso e un bias.
+La rete ha 86 ingressi, due hidden layer da 32 e 16 neuroni con attivazione ReLU (*Rectified Linear Unit*, che azzera i valori negativi) e un neurone di uscita con attivazione sigmoide, che restituisce la probabilità che l'applicazione sia un malware. I parametri di un livello sono (ingressi × neuroni) + neuroni, perché ogni neurone ha un peso per ciascun ingresso e un bias.
 
 | Livello | Calcolo | Parametri |
 | --- | --- | --- |
-| Primo livello nascosto | (86 × 32) + 32 | 2.784 |
-| Secondo livello nascosto | (32 × 16) + 16 | 528 |
+| Primo hidden layer | (86 × 32) + 32 | 2.784 |
+| Secondo hidden layer | (32 × 16) + 16 | 528 |
 | Uscita | (16 × 1) + 1 | 17 |
 | **Totale** | | **3.329** |
 
