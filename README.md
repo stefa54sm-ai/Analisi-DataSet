@@ -2,6 +2,12 @@
 
 Relazione del progetto d'esame del corso *Principi e Modelli della Percezione*. Il codice completo è nel notebook [`Analisi_Dataset.ipynb`](Analisi_Dataset.ipynb); in questa relazione sono descritti i metodi, riportati i dati e discussi i risultati.
 
+Il notebook si esegue dall'inizio alla fine con *Riavvia ed esegui tutto* (Google Colab o Jupyter). Le sezioni vanno eseguite nell'ordine in cui compaiono, perché la divisione in training e test è usata da tutti i metodi successivi.
+- **Librerie**: elencate in `requirements.txt`.
+- **Dati**: il dataset è scaricato con `ucimlrepo`; non servono file locali.
+- **Casualità**: `random_state=42` nella divisione e in K-Means, `tf.keras.utils.set_random_seed(42)` per la rete. Tra esecuzioni diverse i valori possono variare di qualche decimo di punto.
+- **Figure**: il notebook le salva nella cartella `figures/`.
+
 La presentazione del progetto è disponibile al seguente link: [Analisi dataset NATICUSdroid](https://canva.link/9wu7nbqn8svtk33)
 
 
@@ -110,7 +116,9 @@ Sul training, **31 componenti** spiegano l'85% della varianza e **49** il 95%: i
 ### 6.3 Risultati del K-Means
 ![Cluster e classi reali (training)](figures/cluster_vs_classi_train.png)
 
-Le tabelle di contingenza incrociano cluster e classe reale (training).
+Le tabelle di contingenza incrociano cluster e classe reale (training).  Le stesse proiezioni, calcolate sul test, mostrano la stessa struttura:
+
+![Cluster e classi reali (test)](figures/cluster_vs_classi_test.png)
 
 | Cluster (K = 3) | Applicazioni | Benigne | Malware | % benigne | % malware |
 | --- | --- | --- | --- | --- | --- |
@@ -204,13 +212,19 @@ Gli errori della ANN sono stati incrociati con i cluster K = 3 sul test.
 
 La ANN non sbaglia mai nel cluster interamente benigno (0 errori su 106) e sbaglia il 5,3% nei due cluster misti (41 su 767 e 31 su 587). Gli errori si concentrano quindi nelle zone in cui benigne e malware sono mescolate: la ANN riesce a separare ciò che la sola prossimità geometrica non separa, ma non del tutto.
 
+![Errori della ANN nello spazio PCA](figures/errori_ann_spazio_pca.png)
+
 ## 9. Modello ibrido
 
 Come ultimo esperimento una rete più piccola (livelli da 16 e 8 neuroni) riceve soltanto cinque ingressi: le prime due componenti principali e il cluster K-Means in codifica *one-hot*. La divisione train/test è la stessa degli altri metodi. L'accuratezza sul test è del **90,07%** (ANN a 86 permessi: 95,07%); per i malware precision e recall sono entrambe 0,86 (0,91 e 0,95 nella ANN completa), per le benigne 0,92. I cluster derivano da PC1 e PC2, quindi aggiungono poca informazione nuova, e le due componenti spiegano solo il 23,2% della varianza: il calo di prestazioni deriva dalla perdita di informazione nella riduzione dimensionale.
 
+![Confronto finale tra i cinque metodi](figures/confronto_accuracy_metodi_finale.png)
+
 ## 10. Discussione, limiti e conclusioni
 
-**Discussione.** I permessi contengono un segnale utile: i malware ne richiedono in media di più e alcuni, come READ_PHONE_STATE, sono molto più frequenti nei malware. Questo segnale però emerge solo in parte dal raggruppamento: con K = 3 un cluster è interamente benigno e uno è a prevalenza malware, ma con K = 2 i malware non vengono separati e nessun cluster è composto solo da malware. La rete supervisionata, che sfrutta tutti gli 86 permessi e le etichette, raggiunge circa il 95% di accuratezza e sbaglia soprattutto nelle zone in cui le classi si mescolano, dove anche i profili discordanti impediscono una separazione netta.
+I permessi contengono un segnale utile: i malware ne richiedono in media di più e alcuni, come READ_PHONE_STATE, sono molto più frequenti nei malware. Questo segnale però emerge solo in parte dal raggruppamento: con K = 3 un cluster è interamente benigno e uno è a prevalenza malware, ma con K = 2 i malware non vengono separati e nessun cluster è composto solo da malware. La rete supervisionata, che sfrutta tutti gli 86 permessi e le etichette, raggiunge circa il 95% di accuratezza e sbaglia soprattutto nelle zone in cui le classi si mescolano. Dopo la pulizia questi errori non dipendono più dai profili discordanti, che sono stati rimossi, ma dalla difficoltà di generalizzare a profili nuovi che somigliano a quelli dell'altra classe.
+
+Il confronto con il riferimento è quello che conta: l'accuratezza della ANN (95,07%) è misurata su profili mai visti, mentre il 96,7% ottenuto all'inizio era in parte dovuto a profili identici presenti sia nel training sia nel test. Il modello ibrido perde cinque punti rispetto alla ANN completa perché due componenti spiegano solo il 23,2% della varianza.
 
 **Limiti**
 - **Profili discordanti**: 96 profili (5.624 applicazioni) compaiono in entrambe le classi; almeno 530 applicazioni (1,81%) sono inevitabilmente classificate male da qualunque algoritmo che usi i soli permessi.
@@ -238,10 +252,12 @@ Sono stati utilizzati assistenti di intelligenza artificiale generativa (Claude,
 
 **Errori o semplificazioni corretti dal gruppo**
 - **Parametri della rete**: il testo riportava 3.313 parametri, mentre `model.summary()` indica 3.329; il calcolo è stato rifatto a mano.
+- **Numeri copiati da un singolo log**: alcune cifre proposte (per esempio il minimo della loss all'epoca 10) valevano per un'altra esecuzione e non per la nostra. I testi sono stati riscritti con valori coerenti con l'output o arrotondati.
 - **Etichette 0/1 invertite** nel codice del clustering: i grafici e i nomi attribuiti ai cluster ("Safe Haven", "High Risk") contraddicevano le tabelle (un cluster era interamente benigno, un altro solo in parte malware). La codifica è stata corretta e i commenti riscritti a partire dai numeri.
 - **Seed**: l'AI ha presentato come anomalia un'accuracy che cresce dal 92% al 97% durante l'addestramento, mentre è normale apprendimento; il confronto nel gruppo ha mostrato che l'anomalia reale era un secondo `model.fit` sullo stesso modello.
-- **K = 2**: suggerito da Claude per il confronto con le due classi, è stato accettato dichiarando che è un controllo e non una scelta dei dati.
+- **K = 2**: per il confronto con le due classi è stato dichiarato che è un controllo e non una scelta dei dati.
 - **Train e test**: il gruppo ha notato che PCA e K-Means erano appresi su tutti i dati mentre la ANN usava una divisione propria; la divisione è stata unificata.
+- **Scelte del gruppo**: pulire i dati invece di tenere i duplicati, accettando un dataset più piccolo e più facile, e confrontare ogni accuratezza con il riferimento del 65,34%.
 
 ## Bibliografia
 - Mathur, A., Podila, L. M., Kulkarni, K., Niyaz, Q., & Javaid, A. Y. (2021). *NATICUSdroid: A malware detection framework for Android using native and custom permissions.* Journal of Information Security and Applications, 58, 102696.
