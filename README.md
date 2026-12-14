@@ -3,13 +3,13 @@
 Relazione del progetto d'esame del corso *Principi e Modelli della Percezione*. Il codice completo è nel notebook [`Analisi_Dataset.ipynb`](Analisi_Dataset.ipynb); in questa relazione sono descritti i metodi, riportati i dati e discussi i risultati.
 
 Il notebook si esegue dall'inizio alla fine con *Riavvia ed esegui tutto* (Google Colab o Jupyter). Le sezioni vanno eseguite nell'ordine in cui compaiono, perché la divisione in training e test è usata da tutti i metodi successivi.
+
 - **Librerie**: elencate in `requirements.txt`.
 - **Dati**: il dataset è scaricato con `ucimlrepo`; non servono file locali.
 - **Casualità**: `random_state=42` nella divisione e in K-Means, `tf.keras.utils.set_random_seed(42)` per la rete. Tra esecuzioni diverse i valori possono variare di qualche decimo di punto.
 - **Figure**: il notebook le salva nella cartella `figures/`.
 
 La presentazione del progetto è disponibile al seguente link: [Analisi dataset NATICUSdroid](https://canva.link/9wu7nbqn8svtk33)
-
 
 ## Indice
 1. [Introduzione e obiettivo](#1-introduzione-e-obiettivo)
@@ -116,9 +116,9 @@ Sul training, **31 componenti** spiegano l'85% della varianza e **49** il 95%: i
 ### 6.3 Risultati del K-Means
 ![Cluster e classi reali (training)](figures/cluster_vs_classi_train.png)
 
-Le tabelle di contingenza incrociano cluster e classe reale (training).  Le stesse proiezioni, calcolate sul test, mostrano la stessa struttura:
-
 ![Cluster e classi reali (test)](figures/cluster_vs_classi_test.png)
+
+Le tabelle di contingenza incrociano cluster e classe reale (training). Le stesse proiezioni, calcolate sul test, mostrano la stessa struttura:
 
 | Cluster (K = 3) | Applicazioni | Benigne | Malware | % benigne | % malware |
 | --- | --- | --- | --- | --- | --- |
@@ -224,12 +224,12 @@ Come ultimo esperimento una rete più piccola (livelli da 16 e 8 neuroni) riceve
 
 I permessi contengono un segnale utile: i malware ne richiedono in media di più e alcuni, come READ_PHONE_STATE, sono molto più frequenti nei malware. Questo segnale però emerge solo in parte dal raggruppamento: con K = 3 un cluster è interamente benigno e uno è a prevalenza malware, ma con K = 2 i malware non vengono separati e nessun cluster è composto solo da malware. La rete supervisionata, che sfrutta tutti gli 86 permessi e le etichette, raggiunge circa il 95% di accuratezza e sbaglia soprattutto nelle zone in cui le classi si mescolano. Dopo la pulizia questi errori non dipendono più dai profili discordanti, che sono stati rimossi, ma dalla difficoltà di generalizzare a profili nuovi che somigliano a quelli dell'altra classe.
 
-Il confronto con il riferimento è quello che conta: l'accuratezza della ANN (95,07%) è misurata su profili mai visti, mentre il 96,7% ottenuto all'inizio era in parte dovuto a profili identici presenti sia nel training sia nel test. Il modello ibrido perde cinque punti rispetto alla ANN completa perché due componenti spiegano solo il 23,2% della varianza.
+Il confronto con il riferimento è quello che conta: l'accuratezza della ANN (95,07%) è misurata su profili mai visti, mentre il 96,7% ottenuto sul dataset originale, che includeva i duplicati, era in parte dovuto a profili identici presenti sia nel training sia nel test. Il modello ibrido perde cinque punti rispetto alla ANN completa perché due componenti spiegano solo il 23,2% della varianza.
 
 **Limiti**
 - **Profili discordanti**: 96 profili (5.624 applicazioni) compaiono in entrambe le classi; almeno 530 applicazioni (1,81%) sono inevitabilmente classificate male da qualunque algoritmo che usi i soli permessi.
 - **Effetto della pulizia**: il dataset pulito (7.299 applicazioni) ha classi sbilanciate (65/35) e le accuratezze non sono direttamente confrontabili con quelle sul dataset originale. Il test contiene 1.460 applicazioni, quindi i valori hanno un margine di variabilità.
-- **Clustering su due componenti**: PC1 e PC2 descrivono una parte ridotta dell'informazione e K = 3 deriva dal gomito su queste due sole componenti.
+- **Clustering su due componenti**: PC1 e PC2 descrivono una parte ridotta dell'informazione e K = 3 deriva dal gomito su queste due sole componenti. Non sono stati provati DBSCAN, Mean Shift e il clustering gerarchico, e l'importanza dei permessi è stata valutata solo con la differenza di frequenza tra le classi.
 - **Variabilità della ANN**: l'overfitting è lieve e i risultati cambiano leggermente tra le esecuzioni; per questo i valori sono riportati come approssimati.
 - **Associazione, non causalità**: un permesso frequente nei malware non prova che renda dannosa un'applicazione. Il dataset riguarda applicazioni del 2010–2019 e può non rappresentare quelle attuali.
 
